@@ -39,6 +39,45 @@ final class RemoteFeedLoaderTests: XCTestCase {
         }
     }
 
+    func test_load_deliversCancellationErrorOnClientCancellation() async {
+        let (sut, client) = makeSUT()
+        let samples: [Error] = [CancellationError(), URLError(.cancelled)]
+
+        for error in samples {
+            client.stub(error: error)
+
+            await assertThrowsCancellation {
+                _ = try await sut.load()
+            }
+        }
+    }
+
+    func test_load_deliversCancellationErrorOnAnyClientErrorWhenTaskIsCancelled() async {
+        let (sut, client) = makeSUT()
+        client.stub(error: anyNSError())
+
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            await assertThrowsCancellation {
+                _ = try await sut.load()
+            }
+        }
+        await task.value
+    }
+
+    func test_load_deliversConnectivityErrorOnNetworkFailures() async {
+        let (sut, client) = makeSUT()
+        let samples: [URLError.Code] = [.notConnectedToInternet, .timedOut, .networkConnectionLost, .cannotFindHost]
+
+        for code in samples {
+            client.stub(error: URLError(code))
+
+            await assertThrows(RemoteFeedLoader.Error.connectivity) {
+                _ = try await sut.load()
+            }
+        }
+    }
+
     func test_load_deliversInvalidDataErrorOnNon200HTTPResponse() async {
         let (sut, client) = makeSUT()
         let samples = [199, 201, 300, 400, 500]
@@ -158,6 +197,21 @@ final class RemoteFeedLoaderTests: XCTestCase {
             XCTAssertEqual(error, expectedError, file: file, line: line)
         } catch {
             XCTFail("Expected \(expectedError), got \(error) instead", file: file, line: line)
+        }
+    }
+
+    private func assertThrowsCancellation<T>(
+        file: StaticString = #filePath,
+        line: UInt = #line,
+        when action: () async throws -> T
+    ) async {
+        do {
+            _ = try await action()
+            XCTFail("Expected to throw CancellationError, but returned successfully", file: file, line: line)
+        } catch is CancellationError {
+            // success
+        } catch {
+            XCTFail("Expected CancellationError, got \(error) instead", file: file, line: line)
         }
     }
 }

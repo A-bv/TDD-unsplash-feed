@@ -21,6 +21,10 @@ public final class RemoteFeedLoader: FeedLoader {
         do {
             (data, response) = try await client.get(from: url)
         } catch {
+            // URLSession reports a cancelled task as `URLError.cancelled`.
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                throw CancellationError()
+            }
             throw Error.connectivity
         }
 

@@ -51,10 +51,11 @@ struct FeedView: View {
 }
 ```
 
-`load()` returns the address of each photo, its author and its description. It fails with one of two errors:
+`load()` returns the address of each photo, its author and its description. When it fails, it throws one of these errors:
 
 - **`connectivity`:** the network failed.
 - **`invalidData`:** Unsplash sent an error or an answer that can't be read.
+- **`CancellationError`:** the load was stopped, e.g. because the user left the screen.
 
 A loader always loads the same page of photos. For the next page, create another one:
 
@@ -83,7 +84,7 @@ func test_load_deliversConnectivityErrorOnClientError() async {
 }
 ```
 
-And the code that makes it pass:
+And the code that first made it pass:
 
 ```swift
 do {

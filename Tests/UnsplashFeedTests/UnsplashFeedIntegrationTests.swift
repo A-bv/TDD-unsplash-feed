@@ -31,6 +31,23 @@ final class UnsplashFeedIntegrationTests: XCTestCase {
         XCTAssertTrue(observedRequest?.url?.query?.contains("client_id=TEST_KEY") ?? false)
     }
 
+    func test_makeRemoteFeedLoader_deliversCancellationErrorWhenTaskIsCancelled() async {
+        URLProtocolStub.stub(data: Data(unsplashPhotosJSON.utf8), response: ok(), error: nil)
+        let sut = UnsplashFeed.makeRemoteFeedLoader(accessKey: "TEST_KEY", session: URLProtocolStub.makeSession())
+
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await sut.load()
+        }
+
+        do {
+            _ = try await task.value
+            XCTFail("Expected to throw CancellationError, but returned successfully")
+        } catch {
+            XCTAssertTrue(error is CancellationError, "Expected CancellationError, got \(error) instead")
+        }
+    }
+
     // MARK: - Helpers
 
     private func ok() -> HTTPURLResponse {
