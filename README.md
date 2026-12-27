@@ -1,6 +1,6 @@
-# Fetching images from Unsplash using TDD
+# tdd-unsplash-feed
 
-A small Swift package that loads a photo feed from the [Unsplash API](https://unsplash.com/developers), built test-first.
+**A small Swift package that loads photos from Unsplash, built test first.**
 
 [![CI](https://github.com/A-bv/tdd-unsplash-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/tdd-unsplash-feed/actions/workflows/ci.yml)
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
@@ -19,11 +19,11 @@ A small Swift package that loads a photo feed from the [Unsplash API](https://un
   </tr>
 </table>
 
+Every feature started with a test, and the [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main) shows each step.
+
 ## Install
 
-Swift Package Manager:
-
-In Xcode, File ▸ Add Package Dependencies… and paste the URL:
+In Xcode, **File ▸ Add Package Dependencies…** and paste:
 
 ```
 https://github.com/A-bv/tdd-unsplash-feed
@@ -31,7 +31,7 @@ https://github.com/A-bv/tdd-unsplash-feed
 
 ## Usage
 
-Register your app at [unsplash.com/oauth/applications](https://unsplash.com/oauth/applications) to get a free Access Key. Then create a loader and show the photos.
+Get a free access key from [Unsplash](https://unsplash.com/oauth/applications), then create a loader and show the photos:
 
 ```swift
 import SwiftUI
@@ -51,34 +51,20 @@ struct FeedView: View {
 }
 ```
 
-Not using SwiftUI? The call is the same everywhere. Make a loader once, then:
+`load()` returns the address of each photo, its author and its description. It fails with one of two errors:
 
-```swift
-let images = try await loader.load()   // [UnsplashImage], each with a url and an authorName
-```
+- **`connectivity`:** the network failed.
+- **`invalidData`:** Unsplash sent an error or an answer that can't be read.
 
-## What it handles
+## How it was built
 
-Each of these is locked in by a test. In plain words:
+Test-Driven Development means writing a test before the code. Each commit is marked with its step:
 
-- **It waits until you ask.** Just creating the loader never calls the internet. It fetches only when you call `load()`.
-- **A dead connection is clear.** If the network fails, you get a simple connection error, not a raw system message.
-- **A bad answer is caught.** A web server replies with a status code, and 200 means OK. If the answer is anything else, like 404 or 500, the loader stops and reports the data as invalid.
-- **A good answer becomes photos.** On a 200 OK, the loader reads the returned data and turns it into a list of images.
+- 🔴 **Red:** a test for something the package can't do yet, so it fails.
+- 🟢 **Green:** just enough code to make it pass.
+- 🔵 **Refactor:** tidier code, with the tests still passing.
 
-## How it was built with TDD
-
-TDD (Test-Driven Development) means building the code in tiny steps. Each step is the same three-part cycle.
-
-1. Red. Write one small test for a behavior you do not have yet. Run it. It fails, because the code is not there.
-2. Green. Write the least code that makes the test pass. Run it. It passes.
-3. Refactor. Clean up what you just wrote, while the tests stay green.
-
-Then you repeat for the next behavior. Nothing is written unless a test asked for it.
-
-Here is one cycle, for the behavior "a network failure should become a connectivity error".
-
-Red, the failing test:
+For example, this test came first:
 
 ```swift
 func test_load_deliversConnectivityErrorOnClientError() async {
@@ -91,9 +77,7 @@ func test_load_deliversConnectivityErrorOnClientError() async {
 }
 ```
 
-In that test, `makeSUT` builds the loader with a fake network client, `stub(error:)` tells the fake to fail, and `assertThrows` checks the loader turns the failure into a `connectivity` error.
-
-Green, the code that makes it pass:
+Then the code that makes it pass:
 
 ```swift
 do {
@@ -103,22 +87,22 @@ do {
 }
 ```
 
-Refactor happens later, once a few behaviors exist, for example moving the JSON parsing into its own type.
+## Accessibility
 
-## See it in the commits
+**Not graded.** This package has no screen.
 
-The whole feature was built this way. Read the [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main) from the bottom up and the cycle repeats:
+## Architecture
 
-- 🔴 a test commit, the failing test plus any fake it needs to run, like a spy or a stub
-- 🟢 a feat commit that adds only the production code that makes it pass
-- 🔵 a refactor commit that tidies up
+- **The loader doesn't know the network:** it asks a client for the data, so a test can replace the client with a fake one.
+- **Unsplash's format stays in one place:** if it changes, only the code that reads the answer changes.
 
 ## Tests
 
-Run `swift test`. The 16 tests are fully offline. The network is faked with a stub, so no key or internet is needed.
+```sh
+swift test
+```
+
+The tests cover the loader, the web address, the network client and the whole package together. They run offline, with fake answers.
 
 ## License
-
-MIT. See [LICENSE](LICENSE).
-
-<sub>Unofficial. Not affiliated with or endorsed by Unsplash.</sub>
+MIT. See [LICENSE](LICENSE). Not affiliated with Unsplash.
