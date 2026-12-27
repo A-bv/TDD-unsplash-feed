@@ -56,9 +56,15 @@ struct FeedView: View {
 - **`connectivity`:** the network failed.
 - **`invalidData`:** Unsplash sent an error or an answer that can't be read.
 
+A loader always loads the same page of photos. For the next page, create another one:
+
+```swift
+let nextPage = UnsplashFeed.makeRemoteFeedLoader(accessKey: "YOUR_ACCESS_KEY", page: 2)
+```
+
 ## How it was built
 
-Test-Driven Development means writing a test before the code. Each commit is marked with its step:
+Test-Driven Development means writing a test before the code. Each feature commit is marked with its step:
 
 - 🔴 **Red:** a test for something the package can't do yet, so it fails.
 - 🟢 **Green:** just enough code to make it pass.
@@ -93,8 +99,11 @@ do {
 
 ## Architecture
 
-- **The loader doesn't know the network:** it asks a client for the data, so a test can replace the client with a fake one.
-- **Unsplash's format stays in one place:** if it changes, only the code that reads the answer changes.
+The package has three parts:
+
+- **Feed loader:** what your app calls to get the photos. In your tests, a fake one can replace it.
+- **Remote loader:** the real Feed loader. It gets the list from Unsplash and turns it into photos your app can use.
+- **HTTP client:** makes the network call.
 
 ## Tests
 
