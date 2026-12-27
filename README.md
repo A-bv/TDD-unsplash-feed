@@ -19,7 +19,7 @@
   </tr>
 </table>
 
-Every feature started with a test, and the [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main) shows each step.
+The [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main) was rewritten to be easy to follow: for each feature, the test comes first, then the code.
 
 ## Install
 
@@ -70,7 +70,7 @@ Test-Driven Development means writing a test before the code. Each feature commi
 - 🟢 **Green:** just enough code to make it pass.
 - 🔵 **Refactor:** tidier code, with the tests still passing.
 
-For example, this test came first:
+For example, here is a test:
 
 ```swift
 func test_load_deliversConnectivityErrorOnClientError() async {
@@ -83,7 +83,7 @@ func test_load_deliversConnectivityErrorOnClientError() async {
 }
 ```
 
-Then the code that makes it pass:
+And the code that makes it pass:
 
 ```swift
 do {
