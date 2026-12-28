@@ -41,14 +41,19 @@ final class RemoteFeedLoaderTests: XCTestCase {
 
     func test_load_deliversCancellationErrorOnClientCancellation() async {
         let (sut, client) = makeSUT()
-        let samples: [Error] = [CancellationError(), URLError(.cancelled)]
+        client.stub(error: CancellationError())
 
-        for error in samples {
-            client.stub(error: error)
+        await assertThrowsCancellation {
+            _ = try await sut.load()
+        }
+    }
 
-            await assertThrowsCancellation {
-                _ = try await sut.load()
-            }
+    func test_load_deliversConnectivityErrorWhenTheServerIsRefusedButTheTaskIsNotCancelled() async {
+        let (sut, client) = makeSUT()
+        client.stub(error: URLError(.cancelled))
+
+        await assertThrows(RemoteFeedLoader.Error.connectivity) {
+            _ = try await sut.load()
         }
     }
 
