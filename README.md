@@ -39,6 +39,7 @@ import UnsplashFeed
 
 struct FeedView: View {
     @State private var images: [UnsplashImage] = []
+    @State private var failed = false
     let loader = UnsplashFeed.makeRemoteFeedLoader(accessKey: "YOUR_ACCESS_KEY")
 
     var body: some View {
@@ -46,7 +47,10 @@ struct FeedView: View {
             AsyncImage(url: image.url) { $0.resizable().scaledToFill() } placeholder: { ProgressView() }
                 .frame(height: 200)
         }
-        .task { images = (try? await loader.load()) ?? [] }
+        .overlay { if failed && images.isEmpty { Text("The photos couldn't be loaded.") } }
+        .task {
+            do { images = try await loader.load() } catch { failed = !(error is CancellationError) }
+        }
     }
 }
 ```
