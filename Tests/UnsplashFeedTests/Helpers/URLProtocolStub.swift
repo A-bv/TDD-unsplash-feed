@@ -7,6 +7,7 @@ final class URLProtocolStub: URLProtocol {
         let data: Data?
         let response: URLResponse?
         let error: Error?
+        var isPending = false
     }
 
     private static var stub: Stub?
@@ -14,6 +15,12 @@ final class URLProtocolStub: URLProtocol {
 
     static func stub(data: Data?, response: URLResponse?, error: Error?) {
         stub = Stub(data: data, response: response, error: error)
+    }
+
+    /// The request starts but never gets an answer, so a test can cancel it
+    /// while it is running.
+    static func stubPendingRequest() {
+        stub = Stub(data: nil, response: nil, error: nil, isPending: true)
     }
 
     static func observeRequests(_ observer: @escaping (URLRequest) -> Void) {
@@ -41,11 +48,14 @@ final class URLProtocolStub: URLProtocol {
             observer(request)
         }
 
-        if let data = URLProtocolStub.stub?.data {
-            client?.urlProtocol(self, didLoad: data)
-        }
+        if URLProtocolStub.stub?.isPending == true { return }
+
+        // Same order as a real server: the response, then the data.
         if let response = URLProtocolStub.stub?.response {
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        }
+        if let data = URLProtocolStub.stub?.data {
+            client?.urlProtocol(self, didLoad: data)
         }
         if let error = URLProtocolStub.stub?.error {
             client?.urlProtocol(self, didFailWithError: error)
