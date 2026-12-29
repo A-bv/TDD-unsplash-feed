@@ -19,7 +19,7 @@
   </tr>
 </table>
 
-The [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main) was rewritten to be easy to follow: for each feature, the test comes first, then the code.
+The project shows Test-Driven Development step by step. In the [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main), rewritten to be easy to follow, the test for each feature comes first, then the code.
 
 ## Install
 
