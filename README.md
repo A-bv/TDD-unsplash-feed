@@ -44,8 +44,15 @@ struct FeedView: View {
 
     var body: some View {
         List(images, id: \.id) { image in
-            AsyncImage(url: image.url) { $0.resizable().scaledToFill() } placeholder: { ProgressView() }
-                .frame(height: 200)
+            VStack(alignment: .leading) {
+                AsyncImage(url: image.url) { $0.resizable().scaledToFill() } placeholder: { ProgressView() }
+                    .frame(height: 200)
+                    .clipped()
+                if let profile = image.authorProfileURL,
+                   let link = URL(string: "\(profile)?utm_source=your_app_name&utm_medium=referral") {
+                    Link("Photo by \(image.authorName) on Unsplash", destination: link)
+                }
+            }
         }
         .overlay { if failed && images.isEmpty { Text("The photos couldn't be loaded.") } }
         .task {
@@ -55,7 +62,9 @@ struct FeedView: View {
 }
 ```
 
-`load()` returns the address of each photo, its author and its description. When it fails, it throws one of these errors:
+Unsplash [requires](https://help.unsplash.com/en/articles/2511315-guideline-attribution) this credit for each photo. Replace `your_app_name` with the name of your app.
+
+`load()` returns the address of each photo, its description, its author and a link to their Unsplash profile. When it fails, it throws one of these errors:
 
 - **`connectivity`:** the network failed.
 - **`errorResponse(statusCode:)`:** Unsplash answered with an error, e.g. 401 for a wrong access key or 503 when it's down.

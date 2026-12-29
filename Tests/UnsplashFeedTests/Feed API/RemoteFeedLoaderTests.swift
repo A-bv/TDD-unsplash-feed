@@ -166,6 +166,44 @@ final class RemoteFeedLoaderTests: XCTestCase {
         XCTAssertEqual(result.first?.description, "A misty forest at dawn")
     }
 
+    func test_load_deliversTheAuthorProfileURL() async throws {
+        let (sut, client) = makeSUT()
+        let json: [String: Any] = [
+            "id": "id",
+            "urls": ["regular": "https://images.unsplash.com/photo"],
+            "user": ["name": "Author", "links": ["html": "https://unsplash.com/@author"]]
+        ]
+        client.stub(withStatusCode: 200, data: makeItemsJSON([json]))
+
+        let result = try await sut.load()
+
+        XCTAssertEqual(result.first?.authorProfileURL, URL(string: "https://unsplash.com/@author"))
+    }
+
+    func test_load_deliversThePhotoWithoutAProfileURLWhenTheLinkIsMissingOrUnreadable() async throws {
+        let (sut, client) = makeSUT()
+        let users: [[String: Any]] = [
+            ["name": "Author"],
+            ["name": "Author", "links": [String: Any]()],
+            ["name": "Author", "links": ["html": NSNull()]],
+            ["name": "Author", "links": ["html": ""]]
+        ]
+
+        for user in users {
+            let json: [String: Any] = [
+                "id": "id",
+                "urls": ["regular": "https://images.unsplash.com/photo"],
+                "user": user
+            ]
+            client.stub(withStatusCode: 200, data: makeItemsJSON([json]))
+
+            let result = try await sut.load()
+
+            XCTAssertEqual(result.map(\.id), ["id"])
+            XCTAssertNil(result.first?.authorProfileURL)
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(

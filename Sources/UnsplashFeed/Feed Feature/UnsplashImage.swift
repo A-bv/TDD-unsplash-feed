@@ -10,11 +10,14 @@ public struct UnsplashImage: Equatable, Sendable {
     public let description: String?
     public let url: URL
     public let authorName: String
+    /// The author's Unsplash page. Unsplash requires apps to link to it.
+    public let authorProfileURL: URL?
 
-    public init(id: String, description: String?, url: URL, authorName: String) {
+    public init(id: String, description: String?, url: URL, authorName: String, authorProfileURL: URL? = nil) {
         self.id = id
         self.description = description
         self.url = url
         self.authorName = authorName
+        self.authorProfileURL = authorProfileURL
     }
 }

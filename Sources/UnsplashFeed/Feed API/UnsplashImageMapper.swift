@@ -12,7 +12,9 @@ enum UnsplashImageMapper {
         let user: User
 
         struct URLs: Decodable { let regular: URL }
-        struct User: Decodable { let name: String }
+        struct User: Decodable { let name: String; let links: Links? }
+        // Text, not a URL, so one bad link doesn't fail the whole page.
+        struct Links: Decodable { let html: String? }
 
         enum CodingKeys: String, CodingKey {
             case id, description, urls, user
@@ -26,7 +28,8 @@ enum UnsplashImageMapper {
                 id: id,
                 description: description ?? altDescription,
                 url: urls.regular,
-                authorName: user.name)
+                authorName: user.name,
+                authorProfileURL: user.links?.html.flatMap { URL(string: $0) })
         }
     }
 
