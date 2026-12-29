@@ -5,8 +5,11 @@ public final class RemoteFeedLoader: FeedLoader {
     private let url: URL
     private let client: HTTPClient
 
-    public enum Error: Swift.Error {
+    public enum Error: Swift.Error, Hashable {
         case connectivity
+        /// Unsplash answered with an error, e.g. 401 for a wrong access key
+        /// or 503 when it's down.
+        case errorResponse(statusCode: Int)
         case invalidData
     }
 

@@ -83,9 +83,22 @@ final class RemoteFeedLoaderTests: XCTestCase {
         }
     }
 
-    func test_load_deliversInvalidDataErrorOnNon200HTTPResponse() async {
+    func test_load_deliversErrorResponseWithStatusCodeOnHTTPErrorResponse() async {
         let (sut, client) = makeSUT()
-        let samples = [199, 201, 300, 400, 500]
+        let samples = [400, 401, 403, 429, 500, 503, 599]
+
+        for code in samples {
+            client.stub(withStatusCode: code, data: makeItemsJSON([]))
+
+            await assertThrows(RemoteFeedLoader.Error.errorResponse(statusCode: code)) {
+                _ = try await sut.load()
+            }
+        }
+    }
+
+    func test_load_deliversInvalidDataErrorOnOtherNon200HTTPResponse() async {
+        let (sut, client) = makeSUT()
+        let samples = [199, 201, 300, 399, 600]
 
         for code in samples {
             client.stub(withStatusCode: code, data: makeItemsJSON([]))

@@ -31,6 +31,9 @@ enum UnsplashImageMapper {
     }
 
     static func map(_ data: Data, from response: HTTPURLResponse) throws -> [UnsplashImage] {
+        if (400...599).contains(response.statusCode) {
+            throw RemoteFeedLoader.Error.errorResponse(statusCode: response.statusCode)
+        }
         guard response.statusCode == 200,
               let items = try? JSONDecoder().decode([RemoteImage].self, from: data) else {
             throw RemoteFeedLoader.Error.invalidData

@@ -58,7 +58,8 @@ struct FeedView: View {
 `load()` returns the address of each photo, its author and its description. When it fails, it throws one of these errors:
 
 - **`connectivity`:** the network failed.
-- **`invalidData`:** Unsplash sent an error or an answer that can't be read.
+- **`errorResponse(statusCode:)`:** Unsplash answered with an error, e.g. 401 for a wrong access key or 503 when it's down.
+- **`invalidData`:** Unsplash sent an answer that can't be read.
 - **`CancellationError`:** the load was stopped, e.g. because the user left the screen.
 
 A loader always loads the same page of 10 photos. For the next page, or a longer one, create another loader:
