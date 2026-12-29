@@ -61,10 +61,10 @@ struct FeedView: View {
 - **`invalidData`:** Unsplash sent an error or an answer that can't be read.
 - **`CancellationError`:** the load was stopped, e.g. because the user left the screen.
 
-A loader always loads the same page of photos. For the next page, create another one:
+A loader always loads the same page of 10 photos. For the next page, or a longer one, create another loader:
 
 ```swift
-let nextPage = UnsplashFeed.makeRemoteFeedLoader(accessKey: "YOUR_ACCESS_KEY", page: 2)
+let nextPage = UnsplashFeed.makeRemoteFeedLoader(accessKey: "YOUR_ACCESS_KEY", page: 2, perPage: 10)
 ```
 
 ## How it was built
