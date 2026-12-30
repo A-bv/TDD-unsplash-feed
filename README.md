@@ -1,8 +1,8 @@
-# tdd-unsplash-feed
+# TDD-unsplash-feed
 
 **A small Swift package that loads photos from Unsplash, built test first.**
 
-[![CI](https://github.com/A-bv/tdd-unsplash-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/tdd-unsplash-feed/actions/workflows/ci.yml)
+[![CI](https://github.com/A-bv/TDD-unsplash-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/TDD-unsplash-feed/actions/workflows/ci.yml)
 ![Swift 5.9](https://img.shields.io/badge/Swift-5.9-F05138?logo=swift&logoColor=white)
 ![iOS 15+ | macOS 12+](https://img.shields.io/badge/platform-iOS%2015%2B%20%7C%20macOS%2012%2B-007AFF?logo=apple&logoColor=white)
 ![SPM](https://img.shields.io/badge/SPM-compatible-success)
@@ -19,14 +19,14 @@
   </tr>
 </table>
 
-The project shows Test-Driven Development step by step. In the [commit history](https://github.com/A-bv/tdd-unsplash-feed/commits/main), rewritten to be easy to follow, the test for each feature comes first, then the code.
+The project shows Test-Driven Development step by step. In the [commit history](https://github.com/A-bv/TDD-unsplash-feed/commits/main), rewritten to be easy to follow, the test for each feature comes first, then the code.
 
 ## Install
 
 In Xcode, **File ▸ Add Package Dependencies…** and paste:
 
 ```
-https://github.com/A-bv/tdd-unsplash-feed
+https://github.com/A-bv/TDD-unsplash-feed
 ```
 
 ## Usage
