@@ -108,10 +108,6 @@ do {
 }
 ```
 
-## Accessibility
-
-**Not graded.** This package has no screen.
-
 ## Architecture
 
 The package has three parts:
